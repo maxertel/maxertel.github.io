@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elf Run: Endless Runner – chase the gnomes, snatch their hats</title>
+<meta name="description" content="Elf Run is a free 3D endless runner for iPhone and Android. Chase cheeky gnomes through an enchanted forest, snatch their hats and collect over 50 characters.">
+<meta name="theme-color" content="#141f14">
+<link rel="canonical" href="https://maxertel.github.io/">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Elf Run">
+<meta property="og:title" content="Elf Run: Endless Runner">
+<meta property="og:description" content="Chase cheeky gnomes through an enchanted forest and snatch their hats. Free on iPhone and Android.">
+<meta property="og:url" content="https://maxertel.github.io/">
+<meta property="og:image" content="https://maxertel.github.io/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/fonts/archivo-black.woff" as="font" type="font/woff" crossorigin>
+<style>
+@font-face{font-family:"Archivo Black";src:url(/assets/fonts/archivo-black.woff) format("woff");font-display:swap}
+@font-face{font-family:"DM Sans";src:url(/assets/fonts/dm-sans.woff) format("woff");font-weight:100 1000;font-display:swap}
+
+:root{
+  --night:#0f180f; --forest:#141f14; --moss:#1c2b1a; --leaf:#4caf2e; --leaf-soft:#8fd16a;
+  --cream:#ffefb3; --paper:#f3f1e6; --muted:#b7c2ad; --hat:#e03424; --hat-dark:#b8241a; --gold:#f4b73b;
+  --radius:22px; --max:1120px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--forest);color:var(--paper);font:400 17px/1.6 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:var(--cream);text-underline-offset:3px}
+a:hover{color:#fff}
+.wrap{width:min(var(--max),100% - 40px);margin-inline:auto}
+h1,h2,h3{font-family:"Archivo Black","DM Sans",sans-serif;font-weight:400;line-height:1.08;margin:0;letter-spacing:-.01em}
+.skip{position:absolute;left:-999px;top:8px;background:var(--cream);color:var(--forest);padding:8px 14px;border-radius:10px;z-index:10}
+.skip:focus{left:12px}
+:focus-visible{outline:3px solid var(--cream);outline-offset:3px;border-radius:8px}
+
+/* ---------- top bar ---------- */
+header.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--forest) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,239,179,.08)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--cream);font-family:"Archivo Black",sans-serif;font-size:20px}
+.brand img{width:34px;height:34px;border-radius:9px}
+.bar nav{display:flex;gap:26px}
+.bar nav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:15px}
+.bar nav a:hover{color:var(--cream)}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;padding:72px 0 96px;
+  background:
+    radial-gradient(900px 600px at 82% 30%,rgba(76,175,46,.28),transparent 65%),
+    radial-gradient(700px 500px at 0% 100%,rgba(224,52,36,.10),transparent 70%),
+    linear-gradient(180deg,var(--forest),var(--night));}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--leaf-soft);margin-bottom:18px}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--leaf);box-shadow:0 0 0 4px rgba(76,175,46,.25)}
+.hero h1{font-size:clamp(40px,5.1vw,68px);color:var(--cream);text-wrap:balance}
+.hero h1 span{display:block}
+.hero h1 .red{color:var(--hat);text-shadow:0 2px 0 var(--hat-dark)}
+.lead{font-size:clamp(18px,1.7vw,21px);color:#dfe6d6;max-width:33em;margin:22px 0 30px}
+.stores{display:flex;flex-wrap:wrap;gap:12px}
+.store{display:inline-flex;align-items:center;gap:12px;padding:12px 20px 12px 16px;border-radius:16px;background:#000;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.16);min-width:210px}
+.store svg{width:28px;height:28px;flex:none}
+.store small{display:block;font-size:12px;line-height:1.1;opacity:.75}
+.store b{display:block;font-size:19px;line-height:1.2;font-weight:700}
+.store.soon{cursor:default}
+.store.soon small{color:var(--gold);opacity:1;font-weight:700}
+.note{margin-top:14px;font-size:14px;color:var(--muted)}
+
+.art{position:relative;justify-self:center;width:min(440px,90%)}
+.art::before{content:"";position:absolute;inset:8% -6% -10% 6%;background:radial-gradient(closest-side,rgba(244,183,59,.35),transparent);filter:blur(10px)}
+.art img{position:relative;width:100%;height:auto;aspect-ratio:1;border-radius:22%;box-shadow:0 30px 60px -20px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.08);transform:rotate(3deg);animation:bob 6s ease-in-out infinite}
+.chip{position:absolute;display:flex;align-items:center;gap:8px;background:var(--paper);color:var(--forest);font-weight:800;font-size:15px;padding:10px 14px;border-radius:999px;box-shadow:0 12px 24px -10px rgba(0,0,0,.6);white-space:nowrap}
+.chip i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font-size:13px}
+.chip.c1{left:-8%;top:12%;transform:rotate(-4deg)} .chip.c1 i{background:var(--hat)}
+.chip.c2{right:-6%;top:56%;transform:rotate(3deg)} .chip.c2 i{background:var(--leaf)}
+.chip.c3{left:2%;bottom:-4%;transform:rotate(-2deg)} .chip.c3 i{background:var(--gold);color:var(--forest)}
+@keyframes bob{0%,100%{transform:rotate(3deg) translateY(0)}50%{transform:rotate(1.5deg) translateY(-10px)}}
+
+/* ---------- sections ---------- */
+section{padding:96px 0}
+.kicker{color:var(--leaf-soft);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:14px;margin-bottom:10px}
+h2{font-size:clamp(32px,4vw,48px);color:var(--cream)}
+.sub{color:var(--muted);max-width:38em;margin:14px 0 0;font-size:18px}
+
+.how{background:var(--night)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:44px;counter-reset:s}
+.step{position:relative;padding:28px 26px 26px;border-radius:var(--radius);background:var(--moss);border:1px solid rgba(255,239,179,.07)}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:-16px;left:24px;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--hat);color:#fff;font-family:"Archivo Black",sans-serif;font-size:17px;box-shadow:0 6px 0 var(--hat-dark)}
+.step h3{font-size:22px;color:var(--cream);margin:10px 0 8px}
+.step p{margin:0;color:#d4dccb}
+.gesture{display:flex;gap:10px;margin-top:16px}
+.gesture span{font-size:13px;font-weight:700;padding:5px 10px;border-radius:999px;background:rgba(255,239,179,.08);color:var(--cream)}
+
+.features{background:
+  radial-gradient(800px 400px at 100% 0%,rgba(76,175,46,.14),transparent 70%),var(--forest)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:44px}
+.card{padding:26px;border-radius:var(--radius);background:linear-gradient(180deg,rgba(255,239,179,.06),rgba(255,239,179,.02));border:1px solid rgba(255,239,179,.08)}
+.card .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;margin-bottom:16px}
+.card .ic svg{width:26px;height:26px}
+.card h3{font-size:20px;color:var(--cream);margin-bottom:8px}
+.card p{margin:0;color:#cfd8c5;font-size:16px}
+.ic.red{background:rgba(224,52,36,.16);color:#ff7a69}
+.ic.green{background:rgba(76,175,46,.16);color:var(--leaf-soft)}
+.ic.gold{background:rgba(244,183,59,.16);color:var(--gold)}
+
+.fair{background:var(--cream);color:var(--forest)}
+.fair .wrap{display:grid;grid-template-columns:auto 1fr;gap:36px;align-items:center}
+.fair img{width:120px;height:120px;object-fit:cover;border-radius:28px;box-shadow:0 14px 30px -12px rgba(20,31,20,.6)}
+.fair h2{color:var(--forest)}
+.fair p{margin:12px 0 0;font-size:18px;max-width:44em;color:#2d3b2a}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.pills span{background:var(--forest);color:var(--cream);font-weight:700;font-size:14px;padding:7px 14px;border-radius:999px}
+
+.support{background:var(--night)}
+.support .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
+.contact{margin-top:28px;padding:26px;border-radius:var(--radius);background:var(--moss);border:1px solid rgba(255,239,179,.08)}
+.contact p{margin:0 0 14px;color:#d4dccb}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--hat);color:#fff;text-decoration:none;font-weight:800;padding:13px 20px;border-radius:14px;box-shadow:0 5px 0 var(--hat-dark);transition:transform .12s,box-shadow .12s}
+.btn:hover{color:#fff;transform:translateY(2px);box-shadow:0 3px 0 var(--hat-dark)}
+.btn svg{width:20px;height:20px}
+.mail{display:block;margin-top:14px;font-size:15px;color:var(--muted)}
+.faq details{border-bottom:1px solid rgba(255,239,179,.1)}
+.faq details:first-child{border-top:1px solid rgba(255,239,179,.1)}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 2px;font-weight:700;font-size:18px;color:var(--cream)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:"Archivo Black",sans-serif;font-size:22px;color:var(--leaf-soft);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0 2px 20px;color:#cfd8c5}
+.faq b{color:var(--cream);font-weight:700}
+
+footer{background:#0a110a;padding:40px 0;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;justify-content:space-between;align-items:center}
+footer nav{display:flex;flex-wrap:wrap;gap:20px}
+footer a{color:var(--muted)}
+footer a:hover{color:var(--cream)}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .hero{padding:48px 0 80px}
+  .hero .wrap,.support .wrap{grid-template-columns:1fr;gap:48px}
+  .art{width:min(360px,78%);order:-1}
+  .steps,.grid{grid-template-columns:1fr 1fr}
+  section{padding:76px 0}
+}
+@media (max-width:620px){
+  .bar nav a:not(.keep){display:none}
+  .steps,.grid{grid-template-columns:1fr}
+  .steps{gap:30px}
+  .fair .wrap{grid-template-columns:1fr;gap:22px}
+  .fair img{width:88px;height:88px;border-radius:22px}
+  .store{flex:1 1 100%}
+  .chip{font-size:13px;padding:8px 12px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .art img{animation:none}
+  .btn{transition:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Elf Run home"><img src="/assets/elfrun-icon-320.jpg" alt="" width="34" height="34">Elf Run</a>
+    <nav aria-label="Main">
+      <a href="#how">How to play</a>
+      <a href="#features">Features</a>
+      <a class="keep" href="#support">Support</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="title">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow">Free 3D endless runner</div>
+        <h1 id="title"><span>Chase the gnomes.</span> <span class="red">Snatch their hats.</span></h1>
+        <p class="lead">Cheeky gnomes are racing through an enchanted forest, and they won't wait for you. Jump, slide and dash after them, grab their hats and see how far you can run.</p>
+        <div class="stores">
+          <span class="store soon" aria-label="Coming soon on the App Store">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.62c.02 2.43 2.13 3.24 2.16 3.25-.02.06-.34 1.15-1.11 2.28-.67.98-1.36 1.95-2.45 1.97-1.07.02-1.42-.63-2.64-.63-1.23 0-1.6.61-2.62.65-1.05.04-1.85-1.06-2.52-2.03-1.37-1.98-2.42-5.6-1.01-8.04.7-1.21 1.95-1.98 3.31-2 1.03-.02 2.01.7 2.64.7.63 0 1.82-.86 3.06-.73.52.02 1.98.21 2.92 1.58-.08.05-1.74 1.02-1.74 3.03ZM14.37 4.2c.56-.68.93-1.62.83-2.56-.8.03-1.77.53-2.35 1.21-.52.6-.97 1.56-.85 2.48.9.07 1.81-.45 2.37-1.13Z"/></svg>
+            <span><small>Coming soon</small><b>App Store</b></span>
+          </span>
+          <span class="store soon" aria-label="Coming soon on Google Play">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#34A853" d="M3.6 2.3 13.4 12l-9.8 9.7c-.35-.2-.6-.6-.6-1.1V3.4c0-.5.25-.9.6-1.1Z"/><path fill="#FBBC04" d="m16.7 15.3-3.3-3.3 3.3-3.3 3.8 2.2c.9.5.9 1.8 0 2.3l-3.8 2.1Z"/><path fill="#4285F4" d="M16.7 15.3 13.4 12l-9.8 9.7c.35.2.8.2 1.2 0l11.9-6.4Z"/><path fill="#EA4335" d="M16.7 8.7 4.8 2.3c-.4-.2-.85-.2-1.2 0L13.4 12l3.3-3.3Z"/></svg>
+            <span><small>Coming soon</small><b>Google Play</b></span>
+          </span>
+        </div>
+        <p class="note">Free to play on iPhone and Android. No account needed.</p>
+      </div>
+      <div class="art">
+        <img src="/assets/elfrun-icon-640.jpg" srcset="/assets/elfrun-icon-320.jpg 320w, /assets/elfrun-icon-640.jpg 640w" sizes="(max-width:900px) 78vw, 440px" width="640" height="640" alt="A grinning gnome in a red hat running through a sunny forest">
+        <span class="chip c1"><i aria-hidden="true">★</i>50+ characters</span>
+        <span class="chip c2"><i aria-hidden="true">✓</i>3 forests</span>
+        <span class="chip c3"><i aria-hidden="true">♪</i>5 music packs</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="how" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="kicker">How to play</div>
+      <h2 id="how-title">Easy to pick up, hard to put down</h2>
+      <p class="sub">One finger is all you need. The first run shows you everything as you go.</p>
+      <div class="steps">
+        <div class="step">
+          <h3>Steer</h3>
+          <p>Drag your finger to move, or tilt your phone if you prefer. Left-handed? There's a setting for that.</p>
+          <div class="gesture"><span>Drag</span><span>or tilt</span></div>
+        </div>
+        <div class="step">
+          <h3>Jump and slide</h3>
+          <p>Flick up to leap over logs and gaps, flick down to slide under branches and traps.</p>
+          <div class="gesture"><span>Flick ↑</span><span>Flick ↓</span></div>
+        </div>
+        <div class="step">
+          <h3>Snatch the hats</h3>
+          <p>Catch up with the gnomes and grab their hats, then spend them on new characters and upgrades.</p>
+          <div class="gesture"><span>Run far</span><span>Collect</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features" id="features" aria-labelledby="feat-title">
+    <div class="wrap">
+      <div class="kicker">What's inside</div>
+      <h2 id="feat-title">A forest full of surprises</h2>
+      <div class="grid">
+        <article class="card">
+          <div class="ic green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V12"/><path d="M5 13l7-10 7 10H5Z"/><path d="M7 18l5-7 5 7H7Z"/></svg></div>
+          <h3>Three enchanted forests</h3>
+          <p>Race past gnome villages, through dark caves and along ziplines. Every run is laid out differently.</p>
+        </article>
+        <article class="card">
+          <div class="ic gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20C4 10 10 4 20 4c0 10-6 16-16 16Z"/><path d="M4 20 14 10"/></svg></div>
+          <h3>Ride, glide and slow time</h3>
+          <p>Hop on a deer, a pig or a wolf, float on a glide leaf, pull in mushrooms with a magnet and slow the world down.</p>
+        </article>
+        <article class="card">
+          <div class="ic red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M6 20 12 4c2 2 1 5 3 7s3 5 3 9"/><path d="M12 4c-1-1-3-1-4 1"/></svg></div>
+          <h3>Over 50 characters</h3>
+          <p>Open the gnome sack to unlock new runners, and finish big quests for the rarest ones.</p>
+        </article>
+        <article class="card">
+          <div class="ic gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 6h3a3 3 0 0 1-3 4"/><path d="M7 6H4a3 3 0 0 0 3 4"/></svg></div>
+          <h3>Quests and leaderboards</h3>
+          <p>Three daily quests, a seven-day streak, 42 big quests and weekly and all-time leaderboards to climb.</p>
+        </article>
+        <article class="card">
+          <div class="ic green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div>
+          <h3>Made for your phone</h3>
+          <p>Finger or tilt steering, graphics that adjust to your phone and five music packs to run to.</p>
+        </article>
+        <article class="card">
+          <div class="ic red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20"/><path d="M12 2a15 15 0 0 0 0 20"/></svg></div>
+          <h3>Plays in 20 languages</h3>
+          <p>From Danish to Japanese, Elf Run speaks your language. Just open it and start running.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="fair" aria-labelledby="fair-title">
+    <div class="wrap">
+      <img src="/assets/elfrun-icon-320.jpg" alt="" width="120" height="120">
+      <div>
+        <h2 id="fair-title">Free to play, fair to play</h2>
+        <p>Elf Run is free. It shows ads between runs and has optional in-app purchases for mushrooms, hats and VIP. VIP players see no ads between runs. You never need an account, and your progress stays on your phone.</p>
+        <div class="pills"><span>No account</span><span>Ages 9+</span><span>Optional purchases</span><span>Made in Denmark</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="support" id="support" aria-labelledby="support-title">
+    <div class="wrap">
+      <div>
+        <div class="kicker">Support</div>
+        <h2 id="support-title">Need a hand?</h2>
+        <p class="sub">Found a bug, lost a purchase or have an idea for the game? Send a message and you'll get an answer from the developer.</p>
+        <div class="contact">
+          <p>You can also use <b>Settings → Send feedback</b> inside the game.</p>
+          <a class="btn" href="mailto:elfrun.contact@gmail.com?subject=Elf%20Run%20support"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Email support</a>
+          <span class="mail">elfrun.contact@gmail.com</span>
+        </div>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>I bought something but didn't get it</summary>
+          <p>Every purchase is checked with our server before it's added to your game. If you were offline, it's kept safe and arrives the next time you open Elf Run with an internet connection. Still missing? Email us with your player name and the date of the purchase.</p>
+        </details>
+        <details>
+          <summary>How do I restore VIP on a new phone?</summary>
+          <p>Open the <b>Shop</b> or <b>Settings</b> and tap <b>Restore purchases</b>, signed in with the same Apple ID or Google account you bought it with. Mushroom and hat packs are used up when you buy them, so they can't be restored.</p>
+        </details>
+        <details>
+          <summary>Can I change my ad choices?</summary>
+          <p>Yes. Go to <b>Settings → Ad privacy choices</b> in the game. On iPhone you can also change tracking permission in <b>iPhone Settings → Privacy &amp; Security → Tracking</b>.</p>
+        </details>
+        <details>
+          <summary>How do I delete my data?</summary>
+          <p>In the game, go to <b>Settings → Delete my data</b>. This removes your player record, name, leaderboard scores and any feedback from our server and resets the game on your phone. Without the game, email us with the subject “Delete my data” and your player name.</p>
+        </details>
+        <details>
+          <summary>Where is your privacy policy?</summary>
+          <p>Right <a href="https://sites.google.com/view/elfrun-game">here</a>. In short: your progress stays on your phone, and only ads, purchases and leaderboards share data with the services named in the policy.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Max Ertel, Denmark. Elf Run is an independent game.</span>
+    <nav aria-label="Footer">
+      <a href="https://sites.google.com/view/elfrun-game">Privacy policy</a>
+      <a href="#support">Support</a>
+      <a href="mailto:elfrun.contact@gmail.com">Contact</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
